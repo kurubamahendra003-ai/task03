@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SVM Cat vs Dog Classifier</title>
+</head>
+<body>
+    <h2>Cat vs Dog Classifier (SVM Demo)</h2>
+
+    <p>Enter simplified image features:</p>
+
+    <label>Feature 1 (e.g., edge density):</label><br>
+    <input type="number" id="f1"><br><br>
+
+    <label>Feature 2 (e.g., texture):</label><br>
+    <input type="number" id="f2"><br><br>
+
+    <button onclick="predict()">Classify</button>
+
+    <h3 id="result"></h3>
+
+    <script>
+        // Sample dataset: [feature1, feature2]
+        // Label: 1 = Dog, -1 = Cat
+        const X = [
+            [2, 3], [3, 4], [4, 5],   // Dogs
+            [1, 1], [1.5, 1.8], [2, 1] // Cats
+        ];
+
+        const y = [1, 1, 1, -1, -1, -1];
+
+        let weights = [0, 0];
+        let bias = 0;
+
+        const learningRate = 0.01;
+        const lambda = 0.01; // regularization
+        const epochs = 1000;
+
+        function trainSVM() {
+            for (let e = 0; e < epochs; e++) {
+                for (let i = 0; i < X.length; i++) {
+                    let condition = y[i] * (dot(X[i], weights) + bias);
+
+                    if (condition >= 1) {
+                        weights[0] -= learningRate * (2 * lambda * weights[0]);
+                        weights[1] -= learningRate * (2 * lambda * weights[1]);
+                    } else {
+                        weights[0] -= learningRate * (2 * lambda * weights[0] - y[i] * X[i][0]);
+                        weights[1] -= learningRate * (2 * lambda * weights[1] - y[i] * X[i][1]);
+                        bias -= learningRate * (-y[i]);
+                    }
+                }
+            }
+        }
+
+        function dot(a, b) {
+     
+           return a[0]*b[0] + a[1]*b[1];
+        }
+
+        function predict() {
+            const f1 = parseFloat(document.getElementById("f1").value);
+            const f2 = parseFloat(document.getElementById("f2").value);
+
+            let result = dot([f1, f2], weights) + bias;
+
+            if (result >= 0) {
+                document.getElementById("result").innerText = "Prediction: 🐶 Dog";
+            } else {
+                document.getElementById("result").innerText = "Prediction: 🐱 Cat";
+            }
+        }
+
+        // Train model on page load
+        trainSVM();
+    </script>
+</body>
+</html>
